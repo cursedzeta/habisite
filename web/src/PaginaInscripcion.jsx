@@ -1,47 +1,30 @@
-import { useEffect, useRef } from 'react'
-import { Eyebrow, Footer, Navbar, SectionHeader } from './ds'
-import { irA, useAnclaInicial, useSobreHero } from './barra'
+import { useEffect, useState } from 'react'
+import { Eyebrow, Icon } from './ds'
 import Inscripcion from './Inscripcion'
+import PagoDeEjemplo from './pago/PagoDeEjemplo'
 
-/* /inscripcion — el formulario en su propia página (noviembre; se
-   presenta a la organización y puede volver a la landing).
+/* /inscripcion — el formulario en su propia página, para que ahí mismo
+   se pague la inscripción (CLAUDE.md §12). Se presenta el 30/11.
 
-   Misma barra, hero naranja y pie que la landing, como
-   /concursos-anteriores. El formulario es el mismo componente de
-   siempre (Inscripcion.jsx), con Turnstile, ?completar= y las
-   pantallas de gracias. El origen ya lo guardó main.jsx al abrir
-   cualquier página. */
+   Formal y sin distracciones: sin hero, sin menú y sin el pie de la
+   landing, nada que saque a la persona del formulario salvo «Volver al
+   inicio». Una sola columna con dos pasos:
+
+   1. Tus datos: Inscripcion.jsx en tono claro, con su envío real a
+      POST /inscripcion (Turnstile, ?completar= y origen, como siempre).
+   2. Pago: por ahora PagoDeEjemplo.jsx, un mockup que no cobra.
+
+   El formulario queda montado (oculto) durante el paso 2: si la persona
+   vuelve a sus datos, los encuentra como los dejó. */
 
 export const RUTA_INSCRIPCION = '/inscripcion'
 
-// «Inicio» vuelve a la landing; el resto son sus anclas.
-const NAV = [
-  ['Inicio', '/'],
-  ['El reto', '/#reto'],
-  ['Premios', '/#premios'],
-  ['Jurado', '/#jurado'],
-  ['Concursos anteriores', '/concursos-anteriores'],
-]
-
-// Los mismos que en la landing. «Inscripción» es esta página.
-const DESTINOS_PIE = {
-  'El reto': '/#reto',
-  Premios: '/#premios',
-  Jurado: '/#jurado',
-  'Concursos anteriores': '/concursos-anteriores',
-}
-
-// Los textos de los pasos son los que tenía la sección de la landing.
-const PASOS = [
-  ['01', 'Te inscribes con tus datos.'],
-  ['02', 'Te sumas al grupo oficial y recibes las bases.'],
-  ['03', 'Subes tu propuesta desde la plataforma.'],
-]
+const PASOS = ['Tus datos', 'Pago']
 
 export default function PaginaInscripcion() {
-  const refHero = useRef(null)
-  const sobreHero = useSobreHero(refHero)
-  useAnclaInicial()
+  // datos → pago → pagado
+  const [paso, setPaso] = useState('datos')
+  const [inscripcion, setInscripcion] = useState(null)
 
   useEffect(() => {
     const anterior = document.title
@@ -51,89 +34,73 @@ export default function PaginaInscripcion() {
     }
   }, [])
 
-  function navegar(label) {
-    const hit = NAV.find((n) => n[0] === label)
-    if (hit) window.location.assign(hit[1])
-  }
+  // Cada paso empieza arriba, no donde quedó el botón del anterior.
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [paso])
+
+  const actual = paso === 'datos' ? 0 : 1
 
   return (
-    <>
-      <div className={`topbar ${sobreHero ? 'topbar--sobre-hero' : ''}`}>
-        <Navbar
-          className="page"
-          onBrand
-          brand="Habisite"
-          links={NAV.map((n) => n[0])}
-          cta="Inscribirme"
-          onCta={() => irA('formulario')}
-          onNavigate={navegar}
-        />
-      </div>
+    <div className="escala ins">
+      <header className="ins-franja">
+        <span className="ins-franja__marca">Habisite</span>
+        <a className="ins-franja__volver" href="/">
+          <Icon name="arrow-left" size={16} />
+          Volver al inicio
+        </a>
+      </header>
 
-      <div className="escala">
-        <section ref={refHero} className="hero ins-hero" data-screen-label="Inscripción">
-          <div className="page hero__in">
-            <Eyebrow tone="on-brand">Inscripción · Habisite Challenge 2026-II</Eyebrow>
-            <h1 className="hero__h1">
-              Inscripción
-              <br />
-              <span>2026-II</span>
-            </h1>
-            <p className="hero__sub">
-              Deja tus datos y súmate al grupo oficial, donde compartimos las bases, toda la
-              información del concurso y el acceso a la plataforma.
-            </p>
+      <main className="ins-columna">
+        <header className="ins-encabezado">
+          <Eyebrow tone="brand">Habisite Challenge 2026-II</Eyebrow>
+          <h1 className="ins-encabezado__titulo">Inscripción</h1>
+          <p className="ins-encabezado__bajada">
+            Completa tus datos y paga la inscripción. Al confirmarse el pago, recibes el acceso a la
+            plataforma, el grupo oficial y las reglas del concurso.
+          </p>
+        </header>
+
+        <ol className="ins-pasos" aria-label="Pasos de la inscripción">
+          {PASOS.map((texto, i) => {
+            const hecho = i < actual || paso === 'pagado'
+            const estado = hecho ? 'hecho' : i === actual ? 'actual' : 'pendiente'
+            return (
+              <li
+                key={texto}
+                className={`ins-pasos__paso ins-pasos__paso--${estado}`}
+                aria-current={estado === 'actual' ? 'step' : undefined}
+              >
+                <span className="ins-pasos__n" aria-hidden="true">
+                  {hecho ? <Icon name="check" size={14} /> : i + 1}
+                </span>
+                {texto}
+              </li>
+            )
+          })}
+        </ol>
+
+        <div className="ins-placa">
+          <div hidden={paso !== 'datos'}>
+            <Inscripcion
+              tono="claro"
+              onInscripcion={(resultado, datos) => {
+                setInscripcion({ ...datos, whatsapp: resultado.whatsapp })
+                setPaso('pago')
+              }}
+            />
           </div>
-        </section>
 
-        <section className="sec" id="formulario" data-screen-label="Formulario">
-          <div className="page ins-cuerpo">
-            <div className="ins-pasos">
-              <SectionHeader
-                eyebrow="El proceso"
-                title={
-                  <>
-                    Tres pasos para <em>participar</em>
-                  </>
-                }
-              />
-              <ol className="rows ins-pasos__lista">
-                {PASOS.map(([n, texto]) => (
-                  <li key={n}>
-                    <span className="rows__n">{n}</span>
-                    <p className="rows__titulo">{texto}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-
-            {/* .signup trae los colores de los campos sobre naranja
-                (pagina.css e interacciones.css); .ins-placa le saca el
-                margen de sección y la vuelve una placa. */}
-            <div className="signup ins-placa">
-              <Inscripcion />
-            </div>
-          </div>
-        </section>
-
-        <Footer
-          className="ins-pie"
-          brand="Habisite"
-          tagline="Estudio latinoamericano de arquitectura, interiorismo y paisaje. Enseñamos lo que hacemos."
-          columns={[
-            {
-              title: 'Concurso',
-              links: ['El reto', 'Premios', 'Jurado', 'Concursos anteriores', 'Inscripción'],
-            },
-            { title: 'Estudio', links: ['Proyectos', 'Talleres 2026', 'Publicaciones', 'Contacto'] },
-          ]}
-          onNavigate={(label) => {
-            if (label === 'Inscripción') window.scrollTo({ top: 0, behavior: 'smooth' })
-            else if (DESTINOS_PIE[label]) window.location.assign(DESTINOS_PIE[label])
-          }}
-          note="© 2026 Habisite · Challenge 2026-II"
-        />
-      </div>
-    </>
+          {paso !== 'datos' && (
+            <PagoDeEjemplo
+              correo={inscripcion.correo}
+              whatsapp={inscripcion.whatsapp}
+              onVolver={() => setPaso('datos')}
+              onPagado={() => setPaso('pagado')}
+            />
+          )}
+        </div>
+      </main>
+    </div>
   )
 }

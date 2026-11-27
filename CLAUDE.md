@@ -106,9 +106,16 @@ migra a código y se aloja en este mismo proyecto de Railway.
   conserva la sección `#inscripcion` como un llamado con botón. Todos los
   «Inscribirme» llevan a la página. `?completar=` (el correo de alerta)
   redirige de la landing a `/inscripcion`, y `?origen=` se guarda apenas se
-  abre cualquier página. Para volver al formulario en la landing: envolver
-  `Inscripcion.jsx` en una sección `.signup` con los pasos, o revertir el
-  commit.
+  abre cualquier página. **Desde el 27/11 la página es formal**: sin
+  hero, menú ni pie; solo «Volver al inicio», una columna y dos pasos
+  (*Tus datos* · *Pago*). El formulario va en tono claro
+  (`<Inscripcion tono="claro">`) y su envío real a `POST /inscripcion` se
+  mantiene; después viene un **pago de ejemplo** que no cobra
+  (`web/src/pago/PagoDeEjemplo.jsx`: botones con aspecto de PayPal, USD 10
+  de ejemplo y una confirmación inventada), para la presentación del 30/11.
+  Se borra con la integración real (§12). Para volver al formulario en la
+  landing: `<div className="signup"><Inscripcion /></div>` (el tono por
+  defecto es el naranja).
 - **Nadie se inscribió todavía** (19/10): no hay inscriptos reales que
   migrar si cambia el flujo.
 
@@ -148,8 +155,9 @@ habisite/
 │  │  │  ├─ Carrusel3D.jsx     el carrusel 3D de la sección de la landing
 │  │  │  └─ edicion-2025-i.js  TODOS los datos de la 1ª edición
 │  │  ├─ jurado.js         el jurado de TODAS las ediciones, una vez por persona
-│  │  ├─ Inscripcion.jsx   el formulario, contra la API (va dentro de un .signup)
-│  │  ├─ PaginaInscripcion.jsx  la página /inscripcion, con el formulario
+│  │  ├─ Inscripcion.jsx   el formulario, contra la API (tono claro o sobre naranja)
+│  │  ├─ PaginaInscripcion.jsx  la página /inscripcion: datos y pago
+│  │  ├─ pago/PagoDeEjemplo.jsx el pago de ejemplo, sin PayPal (se borra en §12)
 │  │  ├─ origen.js         guarda ?origen= / utm_source al abrir cualquier página
 │  │  ├─ premios.js        los premios: los usan el hero y la sección
 │  │  ├─ api.js            dirección de la API y pedir()
@@ -170,7 +178,7 @@ habisite/
 │  │     ├─ paneles.css       los paneles
 │  │     ├─ ediciones.css     concursos anteriores y el visor
 │  │     ├─ carrusel.css      el carrusel 3D
-│  │     └─ inscripcion.css   la página /inscripcion y el llamado de la landing
+│  │     └─ inscripcion.css   /inscripcion, el pago de ejemplo y el llamado de la landing
 │  ├─ public/ediciones/  imágenes de cada edición, en WebP
 │  ├─ public/jurado/     retratos del jurado: blanco y negro, 4:5, WebP
 │  └─ package.json

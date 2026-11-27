@@ -13,8 +13,18 @@ import { leerOrigen } from './origen'
 
    Es solo el formulario (y su pantalla de gracias), sin sección ni
    título: lo pone la página /inscripcion (PaginaInscripcion.jsx).
-   Hasta noviembre vivía en la landing; si vuelve, se monta igual,
-   dentro de un contenedor .signup, que le da los colores sobre naranja.
+
+   Dos tonos, según el fondo:
+   - tono="claro": campos normales del sistema, sobre blanco. Es el de
+     /inscripcion desde el 27/11 (sus estilos, en inscripcion.css).
+   - tono="naranja" (el de siempre): campos onBrand, para montarlo
+     dentro de un contenedor .signup, como estaba en la landing hasta
+     noviembre. Si vuelve ahí, alcanza con <div className="signup">
+     <Inscripcion /></div>.
+
+   Con onInscripcion, al salir bien no muestra la pantalla de gracias:
+   le pasa la respuesta a quien lo monta (el paso de pago) y queda
+   como estaba, por si la persona vuelve a corregir sus datos.
    ========================================================== */
 
 const VACIO = {
@@ -135,7 +145,7 @@ function useTurnstile(contenedor) {
 
 /* ========================================================== */
 
-function Gracias({ resultado, nombre }) {
+function Gracias({ resultado, nombre, enNaranja }) {
   const completa = resultado.estado === 'completa'
 
   useEffect(() => {
@@ -145,8 +155,8 @@ function Gracias({ resultado, nombre }) {
   }, [completa, resultado.whatsapp])
 
   return (
-    <div className="done" role="status">
-      <Eyebrow tone="on-brand">{completa ? 'Inscripción confirmada' : 'Inscripción recibida'}</Eyebrow>
+    <div className={enNaranja ? 'done' : 'done done--claro'} role="status">
+      <Eyebrow tone={enNaranja ? 'on-brand' : 'brand'}>{completa ? 'Inscripción confirmada' : 'Inscripción recibida'}</Eyebrow>
       {completa ? (
         <p>
           ¡Listo{nombre ? `, ${nombre}` : ''}! Te llevamos al grupo oficial del concurso…
@@ -162,7 +172,7 @@ function Gracias({ resultado, nombre }) {
       )}
       <div>
         {/* Siempre la URL que da la API: registra el clic y frena el recordatorio. */}
-        <Button variant="ink" size="lg" href={resultado.whatsapp}>
+        <Button variant={enNaranja ? 'ink' : 'primary'} size="lg" href={resultado.whatsapp}>
           Ir al grupo de WhatsApp
         </Button>
       </div>
@@ -170,7 +180,10 @@ function Gracias({ resultado, nombre }) {
   )
 }
 
-export default function Inscripcion() {
+export default function Inscripcion({ tono = 'naranja', onInscripcion }) {
+  // Sobre naranja, los campos onBrand y el botón en tinta (CLAUDE.md §9).
+  const enNaranja = tono === 'naranja'
+
   const [v, setV] = useState(VACIO)
   const [errores, setErrores] = useState({})
   const [aviso, setAviso] = useState(null)
@@ -260,7 +273,15 @@ export default function Inscripcion() {
 
     setEnviando(true)
     try {
-      setResultado(await pedir('/inscripcion', { metodo: 'POST', cuerpo }))
+      const respuesta = await pedir('/inscripcion', { metodo: 'POST', cuerpo })
+      if (onInscripcion) {
+        // El token de Turnstile ya se usó: si vuelve y reenvía, hace falta otro.
+        // Reenviar no duplica nada: la API reconoce el correo (docs/11, §4).
+        turnstile.reiniciar()
+        onInscripcion(respuesta, { correo: cuerpo.correo })
+      } else {
+        setResultado(respuesta)
+      }
     } catch (err) {
       turnstile.reiniciar()
       if (err.estado === 400) {
@@ -288,9 +309,9 @@ export default function Inscripcion() {
   )
 
   return resultado ? (
-    <Gracias resultado={resultado} nombre={v.nombre.trim().split(' ')[0]} />
+    <Gracias resultado={resultado} nombre={v.nombre.trim().split(' ')[0]} enNaranja={enNaranja} />
   ) : (
-    <form className="fields" onSubmit={enviar} noValidate>
+    <form className={enNaranja ? 'fields' : 'fields fields--claro'} onSubmit={enviar} noValidate>
       <Field
         className="full"
         label="Correo de Google"
@@ -299,7 +320,7 @@ export default function Inscripcion() {
         error={errores.correo}
       >
         <Input
-          onBrand
+          onBrand={enNaranja}
           id="correo"
           type="email"
           autoComplete="email"
@@ -314,7 +335,7 @@ export default function Inscripcion() {
 
       <Field label="Nombre" htmlFor="nombre">
         <Input
-          onBrand
+          onBrand={enNaranja}
           id="nombre"
           autoComplete="given-name"
           maxLength={120}
@@ -326,7 +347,7 @@ export default function Inscripcion() {
 
       <Field label="Apellido" htmlFor="apellido">
         <Input
-          onBrand
+          onBrand={enNaranja}
           id="apellido"
           autoComplete="family-name"
           maxLength={120}
@@ -338,7 +359,7 @@ export default function Inscripcion() {
 
       <Field label="Actualmente" htmlFor="tipo">
         <Select
-          onBrand
+          onBrand={enNaranja}
           id="tipo"
           value={v.tipoInstitucion}
           onChange={(e) => set('tipoInstitucion', e.target.value)}
@@ -354,7 +375,7 @@ export default function Inscripcion() {
 
       <Field label="Universidad o trabajo" htmlFor="institucion">
         <Input
-          onBrand
+          onBrand={enNaranja}
           id="institucion"
           autoComplete="organization"
           maxLength={200}
@@ -365,7 +386,7 @@ export default function Inscripcion() {
       </Field>
 
       <Field label="País" htmlFor="pais">
-        <Select onBrand id="pais" value={v.pais} onChange={(e) => elegirPais(e.target.value)}>
+        <Select onBrand={enNaranja} id="pais" value={v.pais} onChange={(e) => elegirPais(e.target.value)}>
           <option value="">Selecciona</option>
           {PAISES.map((p) => (
             <option key={p[0]} value={p[0]}>
@@ -378,7 +399,7 @@ export default function Inscripcion() {
       <Field label="Teléfono" htmlFor="telefono" error={errores.telefono}>
         <div className="telefono">
           <Select
-            onBrand
+            onBrand={enNaranja}
             aria-label="Código de país"
             value={v.prefijo}
             onChange={(e) => {
@@ -393,7 +414,7 @@ export default function Inscripcion() {
             ))}
           </Select>
           <Input
-            onBrand
+            onBrand={enNaranja}
             id="telefono"
             type="tel"
             autoComplete="tel-national"
@@ -407,7 +428,7 @@ export default function Inscripcion() {
 
       <div className="full">
         <Checkbox
-          onBrand
+          onBrand={enNaranja}
           checked={v.aceptaBases}
           onChange={(e) => set('aceptaBases', e.target.checked)}
           label={
@@ -422,10 +443,13 @@ export default function Inscripcion() {
       <div className="full" ref={refTurnstile} />
 
       <div className="full submit">
-        <Button variant="ink" size="lg" type="submit" disabled={enviando}>
-          {enviando ? 'Enviando…' : 'Inscribirme'}
+        <Button variant={enNaranja ? 'ink' : 'primary'} size="lg" type="submit" disabled={enviando}>
+          {enviando ? 'Enviando…' : onInscripcion ? 'Continuar al pago' : 'Inscribirme'}
         </Button>
-        <span className="signup__fine" role={aviso ? 'alert' : undefined}>
+        <span
+          className={enNaranja ? 'signup__fine' : 'fields__aviso'}
+          role={aviso ? 'alert' : undefined}
+        >
           {aviso}
         </span>
       </div>
