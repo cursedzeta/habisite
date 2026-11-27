@@ -89,7 +89,7 @@ export function Ingreso({ retorno, aviso = null, titulo = 'Entrar a la plataform
         )}
 
         <p className="pnl-nota">
-          ¿Todavía no te inscribiste? <a href="/#inscripcion">Inscríbete en la página del concurso</a>.
+          ¿Todavía no te inscribiste? <a href="/inscripcion">Inscríbete aquí</a>.
         </p>
 
         <EntornoDePrueba />

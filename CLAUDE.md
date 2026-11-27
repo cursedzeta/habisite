@@ -102,6 +102,13 @@ migra a código y se aloja en este mismo proyecto de Railway.
   como admin» real sin verificar, que dejaría ver los datos de los
   inscriptos. Cuando una sección del panel pase a leer de la API, con
   `yo.prueba` tiene que seguir mostrando datos de ejemplo.
+- **El formulario en su propia página, `/inscripcion`** (27/11). La landing
+  conserva la sección `#inscripcion` como un llamado con botón. Todos los
+  «Inscribirme» llevan a la página. `?completar=` (el correo de alerta)
+  redirige de la landing a `/inscripcion`, y `?origen=` se guarda apenas se
+  abre cualquier página. Para volver al formulario en la landing: envolver
+  `Inscripcion.jsx` en una sección `.signup` con los pasos, o revertir el
+  commit.
 - **Nadie se inscribió todavía** (19/10): no hay inscriptos reales que
   migrar si cambia el flujo.
 
@@ -134,14 +141,17 @@ migra a código y se aloja en este mismo proyecto de Railway.
 habisite/
 ├─ web/            front — React + Vite. ESTO es lo que está desplegado.
 │  ├─ src/
-│  │  ├─ App.jsx           enrutador mínimo: /, /concursos-anteriores, /ingresar y /panel
+│  │  ├─ App.jsx           enrutador mínimo: /, /inscripcion, /concursos-anteriores, /ingresar y /panel
 │  │  ├─ Landing.jsx       la landing
 │  │  ├─ barra.js          la barra sobre el hero y los anclas, para landing y ediciones
 │  │  ├─ ediciones/        concursos anteriores: sección, página y visor
 │  │  │  ├─ Carrusel3D.jsx     el carrusel 3D de la sección de la landing
 │  │  │  └─ edicion-2025-i.js  TODOS los datos de la 1ª edición
 │  │  ├─ jurado.js         el jurado de TODAS las ediciones, una vez por persona
-│  │  ├─ Inscripcion.jsx   el formulario, contra la API
+│  │  ├─ Inscripcion.jsx   el formulario, contra la API (va dentro de un .signup)
+│  │  ├─ PaginaInscripcion.jsx  la página /inscripcion, con el formulario
+│  │  ├─ origen.js         guarda ?origen= / utm_source al abrir cualquier página
+│  │  ├─ premios.js        los premios: los usan el hero y la sección
 │  │  ├─ api.js            dirección de la API y pedir()
 │  │  ├─ listas.js         países y tipos, compartidos por formulario y paneles
 │  │  ├─ sesion/           ingreso (Google o enlace), la puerta de los paneles
@@ -159,7 +169,8 @@ habisite/
 │  │     ├─ interacciones.css NUESTRAS modificaciones (ver §9)
 │  │     ├─ paneles.css       los paneles
 │  │     ├─ ediciones.css     concursos anteriores y el visor
-│  │     └─ carrusel.css      el carrusel 3D
+│  │     ├─ carrusel.css      el carrusel 3D
+│  │     └─ inscripcion.css   la página /inscripcion y el llamado de la landing
 │  ├─ public/ediciones/  imágenes de cada edición, en WebP
 │  ├─ public/jurado/     retratos del jurado: blanco y negro, 4:5, WebP
 │  └─ package.json
@@ -358,10 +369,14 @@ Las preguntas para cerrar esto se le mandaron a Jarod el 8/10.
 - **Subdominio, no ruta**: `challenge.habisite.com` y
   `api.challenge.habisite.com` (este último para que la cookie de sesión sea
   *same-site* con el front).
-- **El formulario de la landing es la inscripción**, no un pre-registro, y
-  termina en el **grupo de WhatsApp**: ahí se comparte el resto de la
-  información y los enlaces a los paneles. Es el único formulario del
-  concurso; todos los canales (LinkedIn, Instagram…) llevan a él.
+- **El formulario es la inscripción**, no un pre-registro, y es el único
+  del concurso: todos los canales (LinkedIn, Instagram…) llevan a él.
+  **Desde el 27/11 vive en su propia página, `/inscripcion`** (la landing
+  solo tiene el botón). Se presenta así el 30/11; si a la organización no
+  le gusta, vuelve a la landing.
+- **La inscripción es paga, y el grupo de WhatsApp y el panel son solo
+  para quien pagó** (decidido el 27/11; reemplaza la decisión anterior de
+  mandar al grupo apenas se envía el formulario). Ver §12.
 - **El enlace al grupo lo da la API** (`/r/{token}`, que registra el clic). El
   front nunca lo tiene escrito.
 - **Los correos salen por Resend desde `noreply@habisite.com`.**
@@ -401,13 +416,8 @@ Las preguntas para cerrar esto se le mandaron a Jarod el 8/10.
     uno real, y el concursante figura entre los inscriptos y en la planilla:
     `update perfiles set estado = 'bloqueado' where correo like
     'growthimbar+%@gmail.com';` (ver `migraciones/006`).
-11. **¿La inscripción es paga?** Lo plantearon Sol y Edu el 16/10. El flujo
-    sería formulario → pago → correo con el enlace al grupo, que hoy se da
-    en el momento. Antes de programar falta saber: a qué cuenta y en qué
-    país va la plata (define el medio de pago), cuánto y en qué moneda, si
-    se paga por persona o por equipo (los equipos se arman después, por
-    invitación), si alguien sin pagar puede entrar al panel, y si hay
-    devoluciones, becas o descuentos. Preguntado al equipo el 19/10.
+11. **La inscripción paga**: sí es paga (27/11). Lo que falta definir está
+    en §12, «Por definir».
 
 ---
 
@@ -600,3 +610,62 @@ participante y con un admin. El detalle está en
   desborda: a 390 px el documento mide 465 y «Salir» queda fuera de
   pantalla. Es `.crm-top` (flex sin wrap) y `.crm-cuerpo`. No lo toqué
   porque es el prototipo.
+
+---
+
+## 12. La inscripción paga (PayPal) — en diseño
+
+El flujo lo dibujó Tomás en FigJam (27/11): *FigJam — zeta*,
+`figma.com/board/hLiOCsG35Q4RGHwfrfZkqc`. Se integra la semana del 30/11.
+**Hasta que esté hecho, el formulario funciona como antes** (sin pago).
+
+### El recorrido
+
+1. LinkedIn u otros medios → landing (solo el botón de inscribirse).
+2. Formulario en `/inscripcion` → la inscripción se guarda **pendiente de
+   pago**.
+3. Checkout de PayPal (cuenta PayPal o tarjeta), **en dólares**.
+4. Según el resultado del cobro:
+   - **Completado** → inscripción pagada.
+   - **Pendiente** → pantalla «pago en revisión»; cuando el webhook de
+     PayPal confirma, pasa a pagada.
+   - **Rechazado** → error en pantalla: reintentar o cambiar de medio.
+   - **Abandonado** → recordatorio automático con el enlace para pagar.
+5. Inscripción pagada → pantalla de confirmación con el enlace al panel, y
+   correo de confirmación con el comprobante, el enlace al panel, el
+   enlace al grupo y las reglas del concurso en PDF.
+6. Panel del concursante y grupo de WhatsApp.
+
+### Decidido (27/11, Tomás)
+
+- **Paga una sola persona por el equipo** y después invita al resto. Los
+  invitados no pagan.
+- **Panel y grupo de WhatsApp solo después del pago confirmado.** Una
+  inscripción pendiente no entra.
+- **El recordatorio por pago abandonado sale a las 24 h.**
+- **Las reglas del concurso, en todos los lugares posibles**: el correo de
+  confirmación, el panel, la página de inscripción.
+- **Primero se aprende PayPal en sandbox, sin dinero real.** La cuenta
+  real (Business, país, titular) se resuelve después.
+- **Quién hace cada parte** (front, back) se define con Gonzalo; puede
+  hacerlo todo Tomás.
+
+### Por definir (reunión del 30/11)
+
+- **Precios.** La tabla del FigJam (USD 10 una persona; 7 por persona de a
+  dos; 5 por persona de a tres) es un ejemplo, **no** es definitiva.
+- Si el precio depende del tamaño del equipo, cuántos integrantes se
+  declaran al pagar, y el máximo del equipo (la tabla llega a 3; hoy el
+  tope es 5).
+- Si el precio se muestra en la landing antes de inscribirse.
+- Si hay devoluciones, becas o descuentos.
+- Qué pasa con los equipos y las invitaciones si el líder nunca paga.
+
+### Ojo con las comisiones
+
+En montos chicos la parte fija de la comisión de PayPal pesa mucho: la
+tabla del FigJam la calcula sobre USD 20/30/50, pero con USD 5 se puede ir
+cerca de un 15 %. Cobrar por equipo en un solo pago baja el porcentaje.
+PayPal retiene hasta 21 días los primeros cobros de una cuenta nueva; por
+ser un servicio intangible, se puede marcar el pedido completado y liberan
+el dinero 7 días después.

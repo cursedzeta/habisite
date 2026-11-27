@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, Eyebrow, SectionHeader, Field, Input, Select, Checkbox } from './ds'
+import { Button, Eyebrow, Field, Input, Select, Checkbox } from './ds'
 import { pedir, TURNSTILE_SITIO } from './api'
 import { PAISES, TIPOS } from './listas'
+import { leerOrigen } from './origen'
 
 /* ==========================================================
    El formulario de inscripción, contra la API real.
@@ -9,6 +10,11 @@ import { PAISES, TIPOS } from './listas'
    Es el único formulario del concurso y ya no es un pre-registro:
    deja a la persona habilitada para entrar con Google. Todo lo que
    pide el back está en backendGonzalo/docs/11-formulario-para-el-front.md.
+
+   Es solo el formulario (y su pantalla de gracias), sin sección ni
+   título: lo pone la página /inscripcion (PaginaInscripcion.jsx).
+   Hasta noviembre vivía en la landing; si vuelve, se monta igual,
+   dentro de un contenedor .signup, que le da los colores sobre naranja.
    ========================================================== */
 
 const VACIO = {
@@ -61,18 +67,6 @@ function validar(v) {
   }
   if (!v.aceptaBases) errores.aceptaBases = 'Para inscribirte tienes que aceptar las bases.'
   return errores
-}
-
-/* De qué canal vino. Se guarda apenas se lee: si la persona navega
-   por la landing antes de inscribirse, el parámetro se pierde. */
-function leerOrigen(params) {
-  const enUrl = params.get('origen') || params.get('utm_source')
-  try {
-    if (enUrl) sessionStorage.setItem('origen', enUrl)
-    return enUrl || sessionStorage.getItem('origen')
-  } catch {
-    return enUrl
-  }
 }
 
 /* ==========================================================
@@ -184,7 +178,7 @@ export default function Inscripcion() {
   const [resultado, setResultado] = useState(null)
 
   const [terminosUrl, setTerminosUrl] = useState(null)
-  const [origen] = useState(() => leerOrigen(new URLSearchParams(window.location.search)))
+  const [origen] = useState(leerOrigen)
   const [tokenCompletar, setTokenCompletar] = useState(null)
   const [prefijoTocado, setPrefijoTocado] = useState(false)
 
@@ -293,184 +287,148 @@ export default function Inscripcion() {
     'las bases del concurso'
   )
 
-  return (
-    <section className="signup" id="inscripcion" data-screen-label="Inscripción">
-      <div className="page signup__in">
-        <div>
-          <SectionHeader
+  return resultado ? (
+    <Gracias resultado={resultado} nombre={v.nombre.trim().split(' ')[0]} />
+  ) : (
+    <form className="fields" onSubmit={enviar} noValidate>
+      <Field
+        className="full"
+        label="Correo de Google"
+        htmlFor="correo"
+        hint="Con este correo vas a entrar a la plataforma."
+        error={errores.correo}
+      >
+        <Input
+          onBrand
+          id="correo"
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+          value={v.correo}
+          readOnly={Boolean(tokenCompletar)}
+          invalid={Boolean(errores.correo)}
+          placeholder="tu@gmail.com"
+          onChange={(e) => set('correo', e.target.value)}
+        />
+      </Field>
+
+      <Field label="Nombre" htmlFor="nombre">
+        <Input
+          onBrand
+          id="nombre"
+          autoComplete="given-name"
+          maxLength={120}
+          value={v.nombre}
+          placeholder="Juan Carlos"
+          onChange={(e) => set('nombre', e.target.value)}
+        />
+      </Field>
+
+      <Field label="Apellido" htmlFor="apellido">
+        <Input
+          onBrand
+          id="apellido"
+          autoComplete="family-name"
+          maxLength={120}
+          value={v.apellido}
+          placeholder="Pérez García"
+          onChange={(e) => set('apellido', e.target.value)}
+        />
+      </Field>
+
+      <Field label="Actualmente" htmlFor="tipo">
+        <Select
+          onBrand
+          id="tipo"
+          value={v.tipoInstitucion}
+          onChange={(e) => set('tipoInstitucion', e.target.value)}
+        >
+          <option value="">Selecciona</option>
+          {TIPOS.map((t) => (
+            <option key={t[0]} value={t[0]}>
+              {t[1]}
+            </option>
+          ))}
+        </Select>
+      </Field>
+
+      <Field label="Universidad o trabajo" htmlFor="institucion">
+        <Input
+          onBrand
+          id="institucion"
+          autoComplete="organization"
+          maxLength={200}
+          value={v.institucion}
+          placeholder={tipo ? tipo[2] : 'Facultad, escuela o estudio'}
+          onChange={(e) => set('institucion', e.target.value)}
+        />
+      </Field>
+
+      <Field label="País" htmlFor="pais">
+        <Select onBrand id="pais" value={v.pais} onChange={(e) => elegirPais(e.target.value)}>
+          <option value="">Selecciona</option>
+          {PAISES.map((p) => (
+            <option key={p[0]} value={p[0]}>
+              {p[1]}
+            </option>
+          ))}
+        </Select>
+      </Field>
+
+      <Field label="Teléfono" htmlFor="telefono" error={errores.telefono}>
+        <div className="telefono">
+          <Select
             onBrand
-            eyebrow="Inscripción"
-            title={
-              <>
-                Inscripción <em>2026-II</em>
-              </>
-            }
+            aria-label="Código de país"
+            value={v.prefijo}
+            onChange={(e) => {
+              setPrefijoTocado(true)
+              set('prefijo', e.target.value)
+            }}
+          >
+            {PAISES.map((p) => (
+              <option key={p[0]} value={p[2]}>
+                {p[2] ? `${p[0]} ${p[2]}` : 'Otro'}
+              </option>
+            ))}
+          </Select>
+          <Input
+            onBrand
+            id="telefono"
+            type="tel"
+            autoComplete="tel-national"
+            value={v.numero}
+            invalid={Boolean(errores.telefono)}
+            placeholder={v.prefijo ? '11 2345 6789' : '+00 000 000 000'}
+            onChange={(e) => set('numero', e.target.value)}
           />
-          <p className="signup__apoyo">
-            Deja tus datos y súmate al grupo oficial, donde compartimos las bases, toda la información
-            del concurso y el acceso a la plataforma.
-          </p>
-          <ol className="steps">
-            <li>
-              <b>01</b>
-              <span>Te inscribes con tus datos.</span>
-            </li>
-            <li>
-              <b>02</b>
-              <span>Te sumas al grupo oficial y recibes las bases.</span>
-            </li>
-            <li>
-              <b>03</b>
-              <span>Subes tu propuesta desde la plataforma.</span>
-            </li>
-          </ol>
         </div>
+      </Field>
 
-        {resultado ? (
-          <Gracias resultado={resultado} nombre={v.nombre.trim().split(' ')[0]} />
-        ) : (
-          <form className="fields" onSubmit={enviar} noValidate>
-            <Field
-              className="full"
-              label="Correo de Google"
-              htmlFor="correo"
-              hint="Con este correo vas a entrar a la plataforma."
-              error={errores.correo}
-            >
-              <Input
-                onBrand
-                id="correo"
-                type="email"
-                autoComplete="email"
-                maxLength={254}
-                value={v.correo}
-                readOnly={Boolean(tokenCompletar)}
-                invalid={Boolean(errores.correo)}
-                placeholder="tu@gmail.com"
-                onChange={(e) => set('correo', e.target.value)}
-              />
-            </Field>
-
-            <Field label="Nombre" htmlFor="nombre">
-              <Input
-                onBrand
-                id="nombre"
-                autoComplete="given-name"
-                maxLength={120}
-                value={v.nombre}
-                placeholder="Juan Carlos"
-                onChange={(e) => set('nombre', e.target.value)}
-              />
-            </Field>
-
-            <Field label="Apellido" htmlFor="apellido">
-              <Input
-                onBrand
-                id="apellido"
-                autoComplete="family-name"
-                maxLength={120}
-                value={v.apellido}
-                placeholder="Pérez García"
-                onChange={(e) => set('apellido', e.target.value)}
-              />
-            </Field>
-
-            <Field label="Actualmente" htmlFor="tipo">
-              <Select
-                onBrand
-                id="tipo"
-                value={v.tipoInstitucion}
-                onChange={(e) => set('tipoInstitucion', e.target.value)}
-              >
-                <option value="">Selecciona</option>
-                {TIPOS.map((t) => (
-                  <option key={t[0]} value={t[0]}>
-                    {t[1]}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-
-            <Field label="Universidad o trabajo" htmlFor="institucion">
-              <Input
-                onBrand
-                id="institucion"
-                autoComplete="organization"
-                maxLength={200}
-                value={v.institucion}
-                placeholder={tipo ? tipo[2] : 'Facultad, escuela o estudio'}
-                onChange={(e) => set('institucion', e.target.value)}
-              />
-            </Field>
-
-            <Field label="País" htmlFor="pais">
-              <Select onBrand id="pais" value={v.pais} onChange={(e) => elegirPais(e.target.value)}>
-                <option value="">Selecciona</option>
-                {PAISES.map((p) => (
-                  <option key={p[0]} value={p[0]}>
-                    {p[1]}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-
-            <Field label="Teléfono" htmlFor="telefono" error={errores.telefono}>
-              <div className="telefono">
-                <Select
-                  onBrand
-                  aria-label="Código de país"
-                  value={v.prefijo}
-                  onChange={(e) => {
-                    setPrefijoTocado(true)
-                    set('prefijo', e.target.value)
-                  }}
-                >
-                  {PAISES.map((p) => (
-                    <option key={p[0]} value={p[2]}>
-                      {p[2] ? `${p[0]} ${p[2]}` : 'Otro'}
-                    </option>
-                  ))}
-                </Select>
-                <Input
-                  onBrand
-                  id="telefono"
-                  type="tel"
-                  autoComplete="tel-national"
-                  value={v.numero}
-                  invalid={Boolean(errores.telefono)}
-                  placeholder={v.prefijo ? '11 2345 6789' : '+00 000 000 000'}
-                  onChange={(e) => set('numero', e.target.value)}
-                />
-              </div>
-            </Field>
-
-            <div className="full">
-              <Checkbox
-                onBrand
-                checked={v.aceptaBases}
-                onChange={(e) => set('aceptaBases', e.target.checked)}
-                label={
-                  <>
-                    Acepto {bases} y el tratamiento de mis datos para recibir información del Habisite
-                    Challenge 2026-II.
-                  </>
-                }
-              />
-            </div>
-
-            <div className="full" ref={refTurnstile} />
-
-            <div className="full submit">
-              <Button variant="ink" size="lg" type="submit" disabled={enviando}>
-                {enviando ? 'Enviando…' : 'Inscribirme'}
-              </Button>
-              <span className="signup__fine" role={aviso ? 'alert' : undefined}>
-                {aviso}
-              </span>
-            </div>
-          </form>
-        )}
+      <div className="full">
+        <Checkbox
+          onBrand
+          checked={v.aceptaBases}
+          onChange={(e) => set('aceptaBases', e.target.checked)}
+          label={
+            <>
+              Acepto {bases} y el tratamiento de mis datos para recibir información del Habisite
+              Challenge 2026-II.
+            </>
+          }
+        />
       </div>
-    </section>
+
+      <div className="full" ref={refTurnstile} />
+
+      <div className="full submit">
+        <Button variant="ink" size="lg" type="submit" disabled={enviando}>
+          {enviando ? 'Enviando…' : 'Inscribirme'}
+        </Button>
+        <span className="signup__fine" role={aviso ? 'alert' : undefined}>
+          {aviso}
+        </span>
+      </div>
+    </form>
   )
 }

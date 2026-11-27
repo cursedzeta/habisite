@@ -8,7 +8,7 @@ import {
   Navbar,
   Footer,
 } from './ds'
-import Inscripcion from './Inscripcion'
+import { RUTA_INSCRIPCION } from './PaginaInscripcion'
 import { PREMIOS } from './premios'
 import { LUGARES_JURADO_2026_II, juradoDe, nombreJurado } from './jurado'
 import { irA as go, useAnclaInicial, useSobreHero } from './barra'
@@ -95,15 +95,11 @@ function Hero({ refHero }) {
 
         <div className="hero__accion">
           <Button
-            href="#inscripcion"
+            href={RUTA_INSCRIPCION}
             variant="on-brand-outline"
             size="lg"
             icon="arrow-right"
             className="hero__inscribirse"
-            onClick={(e) => {
-              e.preventDefault()
-              go('inscripcion')
-            }}
           >
             ¡Inscríbete y participa!
           </Button>
@@ -302,6 +298,42 @@ function Premios() {
   )
 }
 
+/* El formulario se fue a su propia página (/inscripcion, noviembre):
+   acá queda el llamado, en el mismo lugar y con el mismo id, para que
+   el ancla del menú siga funcionando. Sobre naranja, el botón en tinta. */
+function LlamadoInscripcion() {
+  return (
+    <section className="signup ins-llamado" id="inscripcion" data-screen-label="Inscripción">
+      <div className="page ins-llamado__in">
+        <div>
+          <SectionHeader
+            onBrand
+            eyebrow="Inscripción"
+            title={
+              <>
+                Inscripción <em>2026-II</em>
+              </>
+            }
+          />
+          <p className="signup__apoyo">
+            Deja tus datos y súmate al grupo oficial, donde compartimos las bases, toda la información
+            del concurso y el acceso a la plataforma.
+          </p>
+        </div>
+        <Button
+          variant="ink"
+          size="lg"
+          href={RUTA_INSCRIPCION}
+          icon="arrow-right"
+          className="ins-llamado__boton"
+        >
+          Inscribirme
+        </Button>
+      </div>
+    </section>
+  )
+}
+
 export default function Landing() {
   const refHero = useRef(null)
   const sobreHero = useSobreHero(refHero)
@@ -321,7 +353,7 @@ export default function Landing() {
           brand="Habisite"
           links={NAV.map((n) => n[0])}
           cta="Inscribirme"
-          onCta={() => go('inscripcion')}
+          onCta={() => window.location.assign(RUTA_INSCRIPCION)}
           onNavigate={navegar}
         />
       </div>
@@ -332,14 +364,14 @@ export default function Landing() {
       <Premios />
       <Jurado />
       <SeccionAnteriores />
-      <Inscripcion />
+      <LlamadoInscripcion />
 
       <section className="footcta">
         <div className="page footcta__in">
           <p>
             Aún hay tiempo para <em>inscribirte</em>
           </p>
-          <Button variant="primary" size="lg" onClick={() => go('inscripcion')}>
+          <Button variant="primary" size="lg" href={RUTA_INSCRIPCION}>
             Inscribirme
           </Button>
         </div>

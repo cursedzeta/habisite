@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Landing from './Landing'
 import PaginaConcursosAnteriores from './ediciones/ConcursosAnteriores'
 import { RUTA_ANTERIORES } from './ediciones/SeccionAnteriores'
+import PaginaInscripcion, { RUTA_INSCRIPCION } from './PaginaInscripcion'
 import PanelAdmin from './paneles/PanelAdmin'
 import PanelConcursante from './paneles/PanelConcursante'
 import PanelJurado from './paneles/PanelJurado'
@@ -18,7 +19,11 @@ import { RUTA_PANEL } from './sesion/sesion'
 
    Una sola URL para los paneles: /panel muestra la vista del rol de
    quien entro (decidido el 09.10). /jurado y /admin quedan como
-   redirecciones para que no se rompan los enlaces que ya circularon. */
+   redirecciones para que no se rompan los enlaces que ya circularon.
+
+   El correo de alerta del back manda a /?completar={token}#inscripcion,
+   de cuando el formulario estaba en la landing: se pasa a /inscripcion
+   con los mismos parámetros, sin dejar la landing en el historial. */
 export default function App() {
   const ruta = window.location.pathname.replace(/\/+$/, '')
 
@@ -26,6 +31,11 @@ export default function App() {
     window.location.replace(RUTA_PANEL)
     return null
   }
+  if (ruta === '' && new URLSearchParams(window.location.search).has('completar')) {
+    window.location.replace(RUTA_INSCRIPCION + window.location.search)
+    return null
+  }
+  if (ruta === RUTA_INSCRIPCION) return <PaginaInscripcion />
   if (ruta === '/ingresar') return <PaginaIngreso />
   if (ruta === RUTA_ANTERIORES) return <PaginaConcursosAnteriores />
   if (ruta === RUTA_PANEL) {

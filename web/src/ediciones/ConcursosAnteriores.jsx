@@ -25,7 +25,7 @@ const DESTINOS_PIE = {
   Premios: '/#premios',
   Jurado: '/#jurado',
   'Concursos anteriores': '/concursos-anteriores',
-  Inscripción: '/#inscripcion',
+  Inscripción: '/inscripcion',
 }
 
 export default function PaginaConcursosAnteriores() {
@@ -64,7 +64,7 @@ export default function PaginaConcursosAnteriores() {
           brand="Habisite"
           links={NAV.map((n) => n[0])}
           cta="Inscribirme"
-          onCta={() => window.location.assign('/#inscripcion')}
+          onCta={() => window.location.assign('/inscripcion')}
           onNavigate={navegar}
         />
       </div>
@@ -158,7 +158,7 @@ export default function PaginaConcursosAnteriores() {
               </p>
             </div>
             <div className="ed-cierre__acciones">
-              <Button variant="ink" size="lg" href="/#inscripcion" icon="arrow-right">
+              <Button variant="ink" size="lg" href="/inscripcion" icon="arrow-right">
                 Inscribirme
               </Button>
               <Button variant="on-brand-outline" size="lg" href="/#reto">
