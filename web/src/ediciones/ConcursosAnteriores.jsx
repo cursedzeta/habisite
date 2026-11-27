@@ -22,8 +22,8 @@ const NAV = [
 // Links del pie: los mismos que en la landing, que viven allá.
 const DESTINOS_PIE = {
   'El reto': '/#reto',
-  Jurado: '/#jurado',
   Premios: '/#premios',
+  Jurado: '/#jurado',
   'Concursos anteriores': '/concursos-anteriores',
   Inscripción: '/#inscripcion',
 }
@@ -153,8 +153,8 @@ export default function PaginaConcursosAnteriores() {
                 La próxima propuesta <em>puede ser la tuya</em>
               </h2>
               <p className="ed-cierre__texto">
-                La edición 2026-II ya recibe inscripciones. Inscríbete sin costo, súmate al
-                grupo oficial y recibe todo lo que necesitas para participar.
+                La edición 2026-II ya recibe inscripciones. Inscríbete, súmate al grupo oficial y
+                recibe todo lo que necesitas para participar.
               </p>
             </div>
             <div className="ed-cierre__acciones">
@@ -174,7 +174,7 @@ export default function PaginaConcursosAnteriores() {
           columns={[
             {
               title: 'Concurso',
-              links: ['El reto', 'Jurado', 'Premios', 'Concursos anteriores', 'Inscripción'],
+              links: ['El reto', 'Premios', 'Jurado', 'Concursos anteriores', 'Inscripción'],
             },
             { title: 'Estudio', links: ['Proyectos', 'Talleres 2026', 'Publicaciones', 'Contacto'] },
           ]}

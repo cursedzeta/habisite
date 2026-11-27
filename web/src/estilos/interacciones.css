@@ -13,6 +13,11 @@
 
   /* Alto util de la barra fija, para el scroll de los anclas. */
   --alto-nav:96px;
+
+  /* Los filetes del bloque de premios del hero. --line-on-brand (blanco
+     al 40%) casi no se ve sobre el naranja claro del degradé; la maqueta
+     los quiere más presentes. */
+  --hero-filete:var(--white-72);
 }
 
 /* ==========================================================
@@ -80,74 +85,141 @@ html{scroll-behavior:smooth}
    `font:`, asi que alcanza con redeclarar el peso despues. */
 .hero__h1{font-weight:var(--weight-bold)}
 
-/* Hero a dos columnas, medido sobre el Figma (nodo 18:485, frame 1920).
-
-   Columna izquierda  (18:576): 697 de ancho, arranca en x=413
-   Columna derecha    (18:577): 299 de ancho, termina en x=1537
-   Separacion entre ambas: 128px
-
-   La derecha se dimensiona por su contenido y no por una fraccion: en el
-   Figma mide 299 porque eso es exactamente lo que ocupa "24 MAYO 2026" a
-   40px. Con `auto` la columna sigue al texto si la fecha cambia. */
+/* Hero a dos columnas: el titular a la izquierda y los premios a la
+   derecha, separados por un filete (maqueta de Sol, noviembre). Debajo,
+   el botón centrado y los datos. */
 .hero__grid{
   display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  gap:128px;
-  align-items:start;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:var(--space-8);
+  align-items:stretch;
   width:100%;
 }
 
-/* En el Figma el bloque derecho arranca 32px mas abajo que el izquierdo
-   (y=220 contra y=188). No es casual: es lo que lo deja opticamente a la
-   altura del titular.
-
-   Y va centrado, no alineado a un borde: los cinco elementos comparten
-   centro en x=149.5, la mitad exacta de los 299 del grupo. */
-.hero__datos{
-  padding-top:32px;
+/* ---------- Premios ----------
+   Rótulo centrado entre dos filetes y tres columnas separadas por
+   filetes verticales. Todo en blanco: es el naranja de marca. */
+.hero-premios{
+  border-left:1px solid var(--hero-filete);
+  padding-left:var(--space-7);
+  color:var(--white);
+}
+.hero-premios__rotulo{
+  display:flex;
+  align-items:center;
+  gap:var(--space-5);
+  font:var(--weight-regular) var(--size-body)/1 var(--font-core);
+  letter-spacing:var(--tracking-label-wide);
+  text-transform:uppercase;
+}
+.hero-premios__rotulo::before,
+.hero-premios__rotulo::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--hero-filete);
+}
+.hero-premios__lista{
+  list-style:none;
+  margin:var(--space-6) 0 0;
+  padding:0;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.hero-premios__lista li{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
   text-align:center;
+  padding:0 var(--space-4);
+}
+.hero-premios__lista li + li{border-left:1px solid var(--hero-filete)}
+
+/* El trofeo es un SVG de trazo (ver Trofeo en Landing.jsx): el tamaño
+   lo pone el CSS y el número hereda la tipografía de la página. */
+.trofeo{
+  display:block;
+  width:var(--space-8);
+  height:var(--space-8);
+  flex:none;
+}
+.trofeo__puesto{
+  fill:currentColor;
+  stroke:none;
+  font-family:var(--font-core);
+  font-weight:var(--weight-bold);
+  font-size:var(--size-body-sm);
 }
 
-.hero__rotulo{
-  font:400 16px/20px var(--font-core);
-  color:var(--white);
-  margin:0;
+.hero-premios__monto{
+  margin:var(--space-3) 0 0;
+  font:var(--weight-bold) var(--size-title-2)/1.1 var(--font-core);
+  letter-spacing:var(--tracking-title);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
 }
-.hero__valor{
-  font:700 40px/49px var(--font-core);
-  color:var(--white);
-  margin:0;
+.hero-premios__detalle{
+  margin:var(--space-3) 0 0;
+  font:var(--weight-semibold) var(--size-label-sm)/1.6 var(--font-core);
+  letter-spacing:var(--tracking-label);
+  text-transform:uppercase;
 }
-/* El rotulo se pega a su valor; entre grupos hay aire. */
-.hero__valor + .hero__rotulo{margin-top:8px}
 
-/* Boton: 223x53, radio 15, borde blanco de 1px, relleno transparente.
-   Texto de 32px sin mayusculas — .hs-btn las fuerza y el Figma no las tiene. */
-.hero__boton.hs-btn{
-  display:inline-flex;
-  min-width:223px;
-  margin:8px auto 0;
-  padding:9px 16px;
-  border:1px solid var(--white);
-  border-radius:var(--radius-pill);
-  background:transparent;
-  color:var(--white);
-  font:700 32px/39px var(--font-core);
-  letter-spacing:0;
-  text-transform:none;
+/* ---------- El botón ----------
+   Contorno blanco sobre el naranja: nunca un botón naranja (§9). La
+   variante on-brand-outline trae el borde al 40%; la maqueta lo quiere
+   blanco pleno. En hover se invierte a blanco con tinta, como la trae
+   el sistema. */
+.hero__accion{
+  display:flex;
+  justify-content:center;
+  width:100%;
+  margin-top:var(--space-8);
 }
-.hero__boton.hs-btn:hover{background:var(--white);color:var(--orange)}
+.hero__inscribirse.hs-btn{
+  gap:var(--space-4);
+  padding:var(--space-4) var(--space-8);
+  border-color:var(--white);
+  font-weight:var(--weight-bold);
+  font-size:var(--size-body-lg);
+}
+
+/* Con el botón en el medio, los datos no necesitan tanto aire arriba. */
+.hero .facts{margin-top:var(--space-8)}
 
 @media (max-width:1100px){
-  .hero__grid{gap:var(--space-8)}
+  .hero__grid{gap:var(--space-7)}
+  .hero-premios{padding-left:var(--space-6)}
+  .hero-premios__lista li{padding:0 var(--space-2)}
 }
+/* Una sola columna: el filete izquierdo ya no separa nada. */
 @media (max-width:900px){
   .hero__grid{grid-template-columns:1fr;gap:var(--space-7)}
-  .hero__datos{padding-top:0}
+  .hero-premios{border-left:0;padding-left:0}
 }
-@media (max-width:520px){
-  .hero__valor{font-size:32px;line-height:40px}
-  .hero__boton.hs-btn{width:100%;min-width:0;font-size:24px}
+/* En el teléfono las tres columnas no entran con la leyenda larga del
+   primero: se apilan, con el trofeo a la izquierda de cada premio. */
+@media (max-width:560px){
+  .hero-premios__lista li{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-areas:"trofeo monto" "trofeo detalle";
+    column-gap:var(--space-4);
+    align-items:center;
+    text-align:left;
+    padding:var(--space-4) 0;
+  }
+  .hero-premios__lista li + li{border-left:0;border-top:1px solid var(--hero-filete)}
+  .hero-premios__lista .trofeo{grid-area:trofeo;width:var(--space-7);height:var(--space-7)}
+  .hero-premios__monto{grid-area:monto;margin:0;align-self:end}
+  .hero-premios__detalle{grid-area:detalle;margin:var(--space-1) 0 0;align-self:start}
+  .hero-premios__lista{margin-top:var(--space-4)}
+
+  .hero__inscribirse.hs-btn{
+    width:100%;
+    padding:var(--space-4) var(--space-5);
+    font-size:var(--size-body);
+    white-space:normal;
+  }
 }
 
 /* ==========================================================
@@ -281,6 +353,41 @@ a.hs-btn--ghost:hover{color:var(--text-body)}
 }
 /* Los lugares sin confirmar no compiten con quien ya está. */
 .juror--pendiente h3{color:var(--text-muted)}
+
+/* ==========================================================
+   El reto: el texto de Sol
+
+   El diseño traía una sola frase grande (.reto__claim) y cuatro
+   líneas sueltas. El texto nuevo son dos párrafos y cuatro objetivos
+   con título y descripción: el párrafo baja a cuerpo grande y cada
+   fila suma su título arriba del texto que ya existía.
+   ========================================================== */
+.reto__texto{
+  font:var(--weight-regular) var(--size-body-lg)/1.55 var(--font-core);
+  color:var(--text-body);
+  max-width:var(--measure);
+  margin:var(--space-5) 0 0;
+}
+.reto__texto:first-of-type{margin-top:var(--space-6)}
+.rows__titulo{
+  font:var(--weight-semibold) var(--size-body-lg)/var(--leading-tight) var(--font-core);
+  letter-spacing:var(--tracking-title);
+  color:var(--text-body);
+  margin:0 0 var(--space-2);
+}
+
+/* ==========================================================
+   Premios: sin las listas de beneficios
+
+   El diseño traía beneficios inventados debajo de cada monto. Ahora
+   cada tarjeta lleva solo el detalle que dio la organización, el
+   mismo que muestra el hero.
+   ========================================================== */
+.prize-card__detalle{
+  font:var(--weight-regular) var(--size-body-sm)/1.55 var(--font-core);
+  color:var(--text-muted);
+  margin:var(--space-4) 0 0;
+}
 
 /* ==========================================================
    Accesibilidad

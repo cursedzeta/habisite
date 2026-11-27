@@ -387,8 +387,10 @@ Las preguntas para cerrar esto se le mandaron a Jarod el 8/10.
    evalúa en una vuelta o en dos.
 6. **La lista y las fotos de los jurados 2026-II**, y el material de la 1ª
    edición, para la página de jurados y ediciones.
-7. **Los montos de los premios.** La landing dice USD 5.000 / 2.000 / 1.000,
-   pero salieron del diseño generado, no de una fuente oficial.
+7. **Confirmar los premios en la reunión.** Sol pasó los montos en
+   noviembre: USD 800 («Cursos para cada participante del grupo de IMB
+   en construcción y arquitectura»), USD 200 y USD 100 («Curso»). Ya
+   están en la landing; viven solo en `web/src/premios.js`.
 8. **El link del menú de WordPress** apuntando a `challenge.habisite.com`, más
    una Redirect Rule 301 desde `habisite.com/habisite-design-challenge-2026/`.
 9. **Pasar el proyecto de Google a «En producción»** antes de abrir la
@@ -451,7 +453,10 @@ negro original, la deriva ambiental, la barra transparente sobre el hero, y tres
 arreglos de omisiones del sistema (fondo del `<button>` del pie, color de las
 `<option>` del select, y el `backdrop-filter` sin prefijo), y lo que sumó el
 formulario de inscripción (ayudas y errores legibles sobre naranja, la fila
-del teléfono), y el color de texto en hover de los `Button` con `href`.
+del teléfono), el color de texto en hover de los `Button` con `href`, y lo
+de la maqueta de Sol de noviembre: el bloque de premios y el botón centrado
+del hero, el texto de «El reto» con título por objetivo y las tarjetas de
+premios sin listas de beneficios.
 
 Después de esos cuatro, con estilos nuevos y no modificaciones:
 `paneles.css`, `ediciones.css` (concursos anteriores y su visor) y

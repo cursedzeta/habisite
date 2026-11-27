@@ -161,8 +161,8 @@ function Gracias({ resultado, nombre }) {
         <>
           <p>Te mandamos un correo para que completes tus datos cuando puedas.</p>
           <p>
-            Mientras tanto, súmate al grupo oficial: ahí compartimos las bases, el calendario y el
-            acceso a la plataforma.
+            Mientras tanto, súmate al grupo oficial: ahí compartimos las bases, toda la información
+            del concurso y el acceso a la plataforma.
           </p>
         </>
       )}
@@ -307,13 +307,13 @@ export default function Inscripcion() {
             }
           />
           <p className="signup__apoyo">
-            Deja tus datos y súmate al grupo oficial, donde compartimos las bases, el calendario y el
-            acceso a la plataforma.
+            Deja tus datos y súmate al grupo oficial, donde compartimos las bases, toda la información
+            del concurso y el acceso a la plataforma.
           </p>
           <ol className="steps">
             <li>
               <b>01</b>
-              <span>Te inscribes. Sin costo.</span>
+              <span>Te inscribes con tus datos.</span>
             </li>
             <li>
               <b>02</b>
@@ -465,7 +465,7 @@ export default function Inscripcion() {
                 {enviando ? 'Enviando…' : 'Inscribirme'}
               </Button>
               <span className="signup__fine" role={aviso ? 'alert' : undefined}>
-                {aviso ?? 'Sin costo'}
+                {aviso}
               </span>
             </div>
           </form>

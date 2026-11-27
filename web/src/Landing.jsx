@@ -9,25 +9,56 @@ import {
   Footer,
 } from './ds'
 import Inscripcion from './Inscripcion'
+import { PREMIOS } from './premios'
 import { LUGARES_JURADO_2026_II, juradoDe, nombreJurado } from './jurado'
 import { irA as go, useAnclaInicial, useSobreHero } from './barra'
 import SeccionAnteriores from './ediciones/SeccionAnteriores'
 
+/* En el orden de las secciones (pedido de Sol, noviembre). El pie
+   usa la misma lista. */
 const NAV = [
   ['El reto', 'reto'],
-  ['Jurado', 'jurado'],
   ['Premios', 'premios'],
+  ['Jurado', 'jurado'],
   ['Concursos anteriores', 'concursos-anteriores'],
   ['Inscripción', 'inscripcion'],
 ]
 
-/* Sin fechas a propósito: las que traía el diseño ya pasaron y nunca
-   estuvieron confirmadas. Vuelven cuando la organización las defina. */
+/* Sin fechas a propósito: no va a haber calendario publicado; todo se
+   comparte en el grupo de WhatsApp. */
 const FACTS = [
   ['Modalidad', 'Individual o en equipo · en línea'],
   ['Entrega', 'Un único PDF'],
-  ['Calendario', 'Se comparte en el grupo oficial'],
+  ['Información', 'Se comparte en el grupo oficial'],
 ]
+
+/* Trofeo de trazo con el número del puesto adentro de la copa. Es un
+   SVG en línea y no un ícono del sistema (que son máscaras): así el
+   número sale en Montserrat y escala junto con el trofeo. */
+function Trofeo({ puesto, nombre }) {
+  return (
+    <svg
+      className="trofeo"
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      role="img"
+      aria-label={nombre}
+    >
+      <path d="M14 6h20v12a10 10 0 0 1-20 0z" />
+      <path d="M14 10H8v4a8 8 0 0 0 7.2 8" />
+      <path d="M34 10h6v4a8 8 0 0 1-7.2 8" />
+      <path d="M24 28v7" />
+      <path d="M17 35h14v6H17z" />
+      <text className="trofeo__puesto" x="24" y="16" textAnchor="middle" dominantBaseline="central">
+        {puesto}
+      </text>
+    </svg>
+  )
+}
 
 function Hero({ refHero }) {
   return (
@@ -48,24 +79,34 @@ function Hero({ refHero }) {
             </p>
           </div>
 
-          <div className="hero__datos">
-            <p className="hero__rotulo">PREMIO</p>
-            <p className="hero__valor">USD 5.000</p>
-
-            <p className="hero__rotulo">INSCRIPCIÓN</p>
-            <p className="hero__valor">SIN COSTO</p>
-
-            <Button
-              href="#inscripcion"
-              className="hero__boton"
-              onClick={(e) => {
-                e.preventDefault()
-                go('inscripcion')
-              }}
-            >
-              Inscribirme
-            </Button>
+          <div className="hero-premios">
+            <p className="hero-premios__rotulo">Premios</p>
+            <ul className="hero-premios__lista">
+              {PREMIOS.map((p) => (
+                <li key={p.puesto}>
+                  <Trofeo puesto={p.puesto} nombre={p.nombre} />
+                  <p className="hero-premios__monto">{p.monto}</p>
+                  <p className="hero-premios__detalle">{p.detalle}</p>
+                </li>
+              ))}
+            </ul>
           </div>
+        </div>
+
+        <div className="hero__accion">
+          <Button
+            href="#inscripcion"
+            variant="on-brand-outline"
+            size="lg"
+            icon="arrow-right"
+            className="hero__inscribirse"
+            onClick={(e) => {
+              e.preventDefault()
+              go('inscripcion')
+            }}
+          >
+            ¡Inscríbete y participa!
+          </Button>
         </div>
 
         <dl className="facts">
@@ -163,14 +204,31 @@ function Jurado() {
   )
 }
 
-function Reto() {
-  const items = [
-    ['01', 'Promover el desarrollo territorial con arquitectura de impacto social, económico y ambiental.'],
-    ['02', 'Integrar miradas desde la arquitectura, el diseño, el paisaje y la ingeniería.'],
-    ['03', 'Conectar talento emergente con desarrolladores y plataformas profesionales.'],
-    ['04', 'Documentar el proceso: croquis, decisiones de materialidad y ficha técnica.'],
-  ]
+/* El texto es el de Sol (noviembre), pasado a español neutro. */
+const OBJETIVOS = [
+  [
+    '01',
+    'Imaginar nuevas formas de habitar',
+    'Explorar propuestas de residencia temporal que respondan a las nuevas necesidades de descanso, recreación y bienestar.',
+  ],
+  [
+    '02',
+    'Integrar arquitectura y naturaleza',
+    'Reconocer las cualidades del entorno paisajístico y ambiental, incorporándolas como parte esencial de la experiencia arquitectónica.',
+  ],
+  [
+    '03',
+    'Diseñar experiencias de descanso',
+    'Crear espacios que promuevan la desconexión, el relax, el encuentro con la naturaleza y nuevas maneras de disfrutar el tiempo libre.',
+  ],
+  [
+    '04',
+    'Transformar ideas en oportunidades',
+    'Dar visibilidad al talento y conectar propuestas creativas con oportunidades de desarrollo, acercando las ideas a su posible materialización.',
+  ],
+]
 
+function Reto() {
   return (
     <section className="sec" id="reto" data-screen-label="El reto">
       <div className="page reto">
@@ -179,24 +237,31 @@ function Reto() {
             eyebrow="El reto"
             title={
               <>
-                Diseña el lugar. <em>Vive la idea</em>
+                Imagina nuevas formas de habitar. <em>Proyecta nuevas experiencias.</em>
               </>
             }
           />
-          <p className="reto__claim">
-            Una propuesta de arquitectura con impacto territorial: concepto, experiencia y técnica
-            en una sola entrega.
+          <p className="reto__texto">
+            Habisite abre un espacio para que estudiantes y profesionales transformen sus ideas en
+            propuestas arquitectónicas capaces de redefinir la experiencia de habitar
+            temporalmente.
           </p>
-          <p className="fine">
-            Entrega digital en un único PDF, con todo el proyecto adentro. Sin maquetas físicas.
+          <p className="reto__texto">
+            El desafío consiste en diseñar un espacio de residencia y descanso integrado a un entorno
+            paisajístico y ambiental, explorando nuevas formas de conectar arquitectura, naturaleza y
+            bienestar. Un lugar pensado para desconectar, disfrutar del entorno y redescubrir el valor
+            del descanso y las vacaciones.
           </p>
         </div>
 
         <ul className="rows">
-          {items.map((it) => (
-            <li key={it[0]}>
-              <span className="rows__n">{it[0]}</span>
-              <span className="rows__t">{it[1]}</span>
+          {OBJETIVOS.map(([n, titulo, texto]) => (
+            <li key={n}>
+              <span className="rows__n">{n}</span>
+              <div>
+                <h3 className="rows__titulo">{titulo}</h3>
+                <p className="rows__t">{texto}</p>
+              </div>
             </li>
           ))}
         </ul>
@@ -205,33 +270,8 @@ function Reto() {
   )
 }
 
+/* Los mismos datos que el bloque del hero: salen de premios.js. */
 function Premios() {
-  const list = [
-    {
-      pos: 'Primer lugar',
-      amount: 'USD 5.000',
-      tone: 'cream',
-      items: [
-        'Pasantía remunerada con el estudio organizador',
-        'Certificado profesional avalado por IMB',
-        'Publicación en la exposición virtual',
-        'Cupo gratuito en los talleres 2026',
-      ],
-    },
-    {
-      pos: 'Segundo lugar',
-      amount: 'USD 2.000',
-      tone: 'white',
-      items: ['Certificaciones oficiales', 'Publicación en la exposición virtual'],
-    },
-    {
-      pos: 'Tercer lugar',
-      amount: 'USD 1.000',
-      tone: 'white',
-      items: ['Certificaciones oficiales', 'Publicación en la exposición virtual'],
-    },
-  ]
-
   return (
     <section className="sec" id="premios" data-screen-label="Premios">
       <div className="page">
@@ -239,26 +279,24 @@ function Premios() {
           eyebrow="Reconocimiento"
           title={
             <>
-              Premios y <em>beneficios</em>
+              Lo que puedes <em>ganar</em>
             </>
           }
         />
         <div className="prizes">
-          {list.map((p) => (
-            <Card key={p.pos} tone={p.tone} outline={p.tone === 'white'} className="prize-card">
-              <Eyebrow tone="brand">{p.pos}</Eyebrow>
-              <p className="prize-card__amount">{p.amount}</p>
-              <ul>
-                {p.items.map((i) => (
-                  <li key={i}>{i}</li>
-                ))}
-              </ul>
+          {PREMIOS.map((p) => (
+            <Card
+              key={p.puesto}
+              tone={p.puesto === 1 ? 'cream' : 'white'}
+              outline={p.puesto !== 1}
+              className="prize-card"
+            >
+              <Eyebrow tone="brand">{p.nombre}</Eyebrow>
+              <p className="prize-card__amount">{p.monto}</p>
+              <p className="prize-card__detalle">{p.detalle}</p>
             </Card>
           ))}
         </div>
-        <p className="fine">
-          Certificado oficial e insignia digital para todo participante que complete la entrega.
-        </p>
       </div>
     </section>
   )
@@ -290,9 +328,9 @@ export default function Landing() {
 
       <div className="escala">
       <Hero refHero={refHero} />
-      <Jurado />
       <Reto />
       <Premios />
+      <Jurado />
       <SeccionAnteriores />
       <Inscripcion />
 
@@ -313,7 +351,7 @@ export default function Landing() {
         columns={[
           {
             title: 'Concurso',
-            links: ['El reto', 'Jurado', 'Premios', 'Concursos anteriores', 'Inscripción'],
+            links: NAV.map((n) => n[0]),
           },
           { title: 'Estudio', links: ['Proyectos', 'Talleres 2026', 'Publicaciones', 'Contacto'] },
         ]}
