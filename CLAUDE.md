@@ -4,8 +4,8 @@ Este archivo es la fuente de verdad para cualquiera que agarre el repo: personas
 o sesiones de Claude Code. Si algo cambia y contradice lo de acá, **actualizá
 este archivo en el mismo commit.**
 
-Última actualización: 19 de octubre de 2026 (copia de las inscripciones a
-una planilla de Google y la posible entrada paga; ver §2, §8 y §11).
+Última actualización: 3 de diciembre de 2026 (premios según Sol, un solo
+llamado al final de la landing, concursos anteriores sin fotos de autores).
 
 ---
 
@@ -70,8 +70,9 @@ migra a código y se aloja en este mismo proyecto de Railway.
   franja de tinta, y la central lleva a la ficha. **Solo en la landing:**
   se probó también como selector de la galería de cada ficha y Tomás lo
   descartó el 23/10; las fichas siguen con la galería en columnas. Todos los datos en `web/src/ediciones/edicion-2025-i.js`;
-  lo que falta (fotos, universidades, jurado, cifras) figura ahí en `null`
-  y se ve como «próximamente». El 2º y el 3º puesto no se conocen.
+  lo que falta (universidades, jurado, cifras) figura ahí en `null`
+  y se ve como «próximamente». **Sin fotos de los autores**: no se van a
+  publicar (Tomás, 3/12). El 2º y el 3º puesto no se conocen.
 - **Los correos llevan al panel y dicen el nombre nuevo** (9/10, Gonzalo):
   «ir al panel» y el botón del jurado van a `/panel`; todo dice «Habisite
   Challenge 2026-II», también la fila de `edicion` en la base (migración
@@ -103,7 +104,8 @@ migra a código y se aloja en este mismo proyecto de Railway.
   inscriptos. Cuando una sección del panel pase a leer de la API, con
   `yo.prueba` tiene que seguir mostrando datos de ejemplo.
 - **El formulario en su propia página, `/inscripcion`** (27/11). La landing
-  conserva la sección `#inscripcion` como un llamado con botón. Todos los
+  conserva la sección `#inscripcion` como un llamado con botón, que desde
+  el 3/12 es el único cierre («Aún hay tiempo para inscribirte»). Todos los
   «Inscribirme» llevan a la página. `?completar=` (el correo de alerta)
   redirige de la landing a `/inscripcion`, y `?origen=` se guarda apenas se
   abre cualquier página. **Desde el 27/11 la página es formal**: sin
@@ -412,7 +414,9 @@ Las preguntas para cerrar esto se le mandaron a Jarod el 8/10.
    edición, para la página de jurados y ediciones.
 7. **Confirmar los premios en la reunión.** Sol pasó los montos en
    noviembre: USD 800 («Cursos para cada participante del grupo de IMB
-   en construcción y arquitectura»), USD 200 y USD 100 («Curso»). Ya
+   en construcción y arquitectura»), USD 200 y USD 100. **Solo el primero
+   lleva cursos**: el 2º y el 3º son únicamente dinero (Sol, 3/12). Falta
+   aclarar si el 1º es dinero más cursos o cursos por ese valor. Ya
    están en la landing; viven solo en `web/src/premios.js`.
 8. **El link del menú de WordPress** apuntando a `challenge.habisite.com`, más
    una Redirect Rule 301 desde `habisite.com/habisite-design-challenge-2026/`.
@@ -658,7 +662,7 @@ El flujo lo dibujó Tomás en FigJam (27/11): *FigJam — zeta*,
 - **Quién hace cada parte** (front, back) se define con Gonzalo; puede
   hacerlo todo Tomás.
 
-### Por definir (reunión del 30/11)
+### Por definir (la reunión del 30/11 no se hizo)
 
 - **Precios.** La tabla del FigJam (USD 10 una persona; 7 por persona de a
   dos; 5 por persona de a tres) es un ejemplo, **no** es definitiva.

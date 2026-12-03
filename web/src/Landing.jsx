@@ -86,7 +86,7 @@ function Hero({ refHero }) {
                 <li key={p.puesto}>
                   <Trofeo puesto={p.puesto} nombre={p.nombre} />
                   <p className="hero-premios__monto">{p.monto}</p>
-                  <p className="hero-premios__detalle">{p.detalle}</p>
+                  {p.detalle && <p className="hero-premios__detalle">{p.detalle}</p>}
                 </li>
               ))}
             </ul>
@@ -289,7 +289,7 @@ function Premios() {
             >
               <Eyebrow tone="brand">{p.nombre}</Eyebrow>
               <p className="prize-card__amount">{p.monto}</p>
-              <p className="prize-card__detalle">{p.detalle}</p>
+              {p.detalle && <p className="prize-card__detalle">{p.detalle}</p>}
             </Card>
           ))}
         </div>
@@ -300,7 +300,9 @@ function Premios() {
 
 /* El formulario se fue a su propia página (/inscripcion, noviembre):
    acá queda el llamado, en el mismo lugar y con el mismo id, para que
-   el ancla del menú siga funcionando. Sobre naranja, el botón en tinta. */
+   el ancla del menú siga funcionando. Sobre naranja, el botón en tinta.
+   Es el único cierre de la página: la franja negra que repetía el
+   llamado antes del pie se sacó (Tomás, 3/12). */
 function LlamadoInscripcion() {
   return (
     <section className="signup ins-llamado" id="inscripcion" data-screen-label="Inscripción">
@@ -308,10 +310,10 @@ function LlamadoInscripcion() {
         <div>
           <SectionHeader
             onBrand
-            eyebrow="Inscripción"
+            eyebrow="Inscripción 2026-II"
             title={
               <>
-                Inscripción <em>2026-II</em>
+                Aún hay tiempo para <em>inscribirte</em>
               </>
             }
           />
@@ -365,17 +367,6 @@ export default function Landing() {
       <Jurado />
       <SeccionAnteriores />
       <LlamadoInscripcion />
-
-      <section className="footcta">
-        <div className="page footcta__in">
-          <p>
-            Aún hay tiempo para <em>inscribirte</em>
-          </p>
-          <Button variant="primary" size="lg" href={RUTA_INSCRIPCION}>
-            Inscribirme
-          </Button>
-        </div>
-      </section>
 
       <Footer
         brand="Habisite"

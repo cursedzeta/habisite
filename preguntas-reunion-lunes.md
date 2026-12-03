@@ -113,7 +113,7 @@ invitados no pagan.
     las dos ediciones, y el país de Heidi de Cienfuegos (puse El Salvador,
     deducido de su biografía).
 
-19. **De la 1ª edición:** fotos de los participantes, universidades y
+19. **De la 1ª edición:** universidades y
     países, el 2º y el 3º puesto, y el resto del jurado.
 
 ---

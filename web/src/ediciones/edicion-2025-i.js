@@ -74,10 +74,9 @@ export const EDICION_2025_I = {
       lema: 'Arquitectura para habitar el tiempo',
       // Jarod es hoy jurado de la 2026-II (jurado.js).
       autores: 'Arq. Jarod Daza Fraile',
-      // PENDIENTE: universidad del autor y foto del equipo.
+      // PENDIENTE: universidad del autor.
       universidad: null,
       paisAutor: 'Colombia',
-      fotoEquipo: null,
       lugar: 'Valle del Cocora, Colombia',
       datos: [
         ['Lugar', 'Valle del Cocora, Colombia'],
@@ -182,7 +181,6 @@ export const EDICION_2025_I = {
       autores: 'Equipo Moldes · Arandia',
       universidad: null,
       paisAutor: null,
-      fotoEquipo: null,
       lugar: 'Paisaje andino',
       datos: [
         ['Lugar', 'Paisaje andino, junto a un lago'],
@@ -290,7 +288,6 @@ export const EDICION_2025_I = {
       autores: 'Anirelys Rodríguez Vargas',
       universidad: null,
       paisAutor: null,
-      fotoEquipo: null,
       lugar: 'Villa Altagracia, San Cristóbal, República Dominicana',
       datos: [
         ['Lugar', 'Villa Altagracia, República Dominicana'],

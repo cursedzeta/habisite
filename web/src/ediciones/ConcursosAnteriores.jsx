@@ -326,26 +326,13 @@ function Ficha({ proyecto, destacada = false, invertida = false, onAbrir }) {
   )
 }
 
-/* Autoría: nombre, y universidad, país y foto cuando lleguen. */
+/* Autoría: nombre, y universidad y país cuando lleguen. Sin fotos de
+   los autores: no se van a publicar (Tomás, 3/12). */
 function Autoria({ proyecto }) {
   const detalle = [proyecto.universidad, proyecto.paisAutor].filter(Boolean).join(' · ')
 
   return (
     <div className="ed-autoria">
-      {proyecto.fotoEquipo ? (
-        <img
-          className="ed-autoria__foto"
-          src={proyecto.fotoEquipo}
-          alt={`Retrato de ${proyecto.autores}`}
-          width="160"
-          height="160"
-          loading="lazy"
-        />
-      ) : (
-        <div className="ed-autoria__foto ed-pendiente">
-          <span>Foto del equipo · próximamente</span>
-        </div>
-      )}
       <div className="ed-autoria__texto">
         <span className="hs-eyebrow">Autoría</span>
         <p className="ed-autoria__nombre">{proyecto.autores}</p>

@@ -209,6 +209,8 @@ html{scroll-behavior:smooth}
   }
   .hero-premios__lista .trofeo{grid-area:trofeo;width:var(--space-7);height:var(--space-7)}
   .hero-premios__monto{grid-area:monto;margin:0;align-self:end}
+  /* Sin detalle debajo (2º y 3º), el monto se centra con la copa. */
+  .hero-premios__monto:last-child{grid-row:1 / -1;align-self:center}
   .hero-premios__detalle{grid-area:detalle;margin:var(--space-1) 0 0;align-self:start}
 }
 @media (max-width:560px){

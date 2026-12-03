@@ -40,14 +40,14 @@
    .signup__apoyo. Sobre naranja, el botón va en tinta (§9).
    ========================================================== */
 .ins-llamado__in{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
   gap:var(--space-7);
-  align-items:end;
+  text-align:center;
 }
-@media (max-width:900px){
-  .ins-llamado__in{grid-template-columns:1fr}
-}
+.ins-llamado .hs-section-head{align-items:center;margin-inline:auto}
+.ins-llamado .signup__apoyo{max-width:52ch;margin-inline:auto}
 .ins-llamado__boton.hs-btn{
   gap:var(--space-4);
   padding:var(--space-4) var(--space-8);
